@@ -1,0 +1,81 @@
+import Foundation
+
+// MARK: - Value Types (Structs)
+struct Task {
+    var id: String
+    var title: String
+    var isCompleted: Bool = false
+}
+
+struct FocusSession {
+    var duration: Int // minutes
+    var focusLevel: Int // 1-10
+}
+
+// MARK: - Protocol Definition
+protocol Trackable {
+    var trackingId: String { get }
+    func logProgress()
+}
+
+// MARK: - Trackable Conformance
+struct Habit: Trackable {
+    var trackingId: String
+    var name: String
+    var streak: Int
+    
+    func logProgress() {
+        print("📊 Logged \(name) progress")
+    }
+}
+
+extension FocusSession: Trackable {
+    var trackingId: String {
+        return UUID().uuidString
+    }
+    
+    func logProgress() {
+        print("⏱️ Focus session logged: \(duration) min at level \(focusLevel)/10")
+    }
+}
+
+// MARK: - Optionals & Optional Binding
+var taskOptional: Task? = Task(id: "1", title: "Complete Swift fundamentals")
+var emptyTask: Task? = nil
+
+if let unwrappedTask = taskOptional {
+    print("✅ Task found: \(unwrappedTask.title)")
+}
+
+// Nil coalescing - provides default value
+let taskTitle = emptyTask?.title ?? "No task assigned"
+print("📝 \(taskTitle)")
+
+// MARK: - Closures with Array Operations
+let tasks = [
+    Task(id: "1", title: "Learn protocols", isCompleted: true),
+    Task(id: "2", title: "Build FocusFlow", isCompleted: false),
+    Task(id: "3", title: "Master closures", isCompleted: true)
+]
+
+// Filter using closure
+let completedTasks = tasks.filter { $0.isCompleted }
+print("✔️ Completed: \(completedTasks.count) tasks")
+
+// Map using closure to transform
+let taskTitles = tasks.map { $0.title }
+print("📋 Tasks: \(taskTitles.joined(separator: ", "))")
+
+// Chaining filter + map
+let pendingTaskTitles = tasks
+    .filter { !$0.isCompleted }
+    .map { "⏳ \($0.title)" }
+print(pendingTaskTitles.joined(separator: "\n"))
+
+// MARK: - Complete Example
+let habits = [
+    Habit(trackingId: "h1", name: "Morning Meditation", streak: 15),
+    Habit(trackingId: "h2", name: "Evening Review", streak: 8)
+]
+
+habits.forEach { $0.logProgress() }
